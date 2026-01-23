@@ -22,9 +22,7 @@ class LoggingUtility private constructor(private val context: Context) {
 
     private val mutex = Mutex()
     private val dateFormat = SimpleDateFormat("yyyy-MM-dd HH:mm:ss.SSS", Locale.getDefault())
-    private val logFile: File by lazy {
-        File(context.filesDir, "app_logs.txt")
-    }
+    private val logFile: File = File(context.filesDir, "app_logs.txt")
 
     companion object {
         private const val TAG = "WfmoidaLogger"

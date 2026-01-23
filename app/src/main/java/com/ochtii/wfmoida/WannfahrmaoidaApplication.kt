@@ -49,6 +49,11 @@ class WannfahrmaoidaApplication : Application() {
         super.onCreate()
 
         try {
+            // KRITISCH: Logger SOFORT initialisieren ohne State-Update
+            // (State-Updates können zu früh beobachtet werden)
+            logger = LoggingUtility.getInstance(this)
+            android.util.Log.d("WfmoidaApp", "Logger initialisiert: ${logger.javaClass.simpleName}")
+            
             // Schritt 1: Logger initialisieren (muss zuerst kommen)
             _initializationState.value = InitializationState(
                 isInitialized = false,
@@ -56,7 +61,6 @@ class WannfahrmaoidaApplication : Application() {
                 progress = 0.2f
             )
             
-            logger = LoggingUtility.getInstance(this)
             logger.logAppStart()
 
             logger.logInfo("Application", "Application onCreate gestartet")

@@ -31,21 +31,45 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         try {
-            super.onCreate(savedInstanceState)
-
-            // Logger initialisieren
-            logger = try {
-                (application as WannfahrmaoidaApplication).logger
-            } catch (e: Exception) {
-                android.util.Log.e("MainActivity", "Fehler beim Zugriff auf Logger", e)
-                LoggingUtility.getInstance(applicationContext)
+            // KRITISCH: Warten bis Application bereit ist
+            val app = application as? WannfahrmaoidaApplication
+            if (app == null) {
+                android.util.Log.e("MainActivity", "KRITISCH: Application ist nicht WannfahrmaoidaApplication!")
+                super.onCreate(savedInstanceState)
+                finish()
+                return
             }
             
+            // Warten bis Logger verfügbar ist
+            var retries = 0
+            while (retries < 50) {
+                try {
+                    logger = app.logger
+                    break
+                } catch (e: UninitializedPropertyAccessException) {
+                    // Logger noch nicht bereit
+                    Thread.sleep(20) // 20ms warten
+                    retries++
+                } catch (e: Exception) {
+                    android.util.Log.e("MainActivity", "Fehler beim Zugriff auf Logger", e)
+                    break
+                }
+            }
+            
+            if (!::logger.isInitialized) {
+                android.util.Log.e("MainActivity", "Logger konnte nicht initialisiert werden nach ${retries * 20}ms")
+                logger = LoggingUtility.getInstance(applicationContext)
+            }
+            
+            super.onCreate(savedInstanceState)
             logger.logActivityEvent("MainActivity", "onCreate gestartet")
 
             // Edge-to-Edge Layout aktivieren
             WindowCompat.setDecorFitsSystemWindows(window, false)
             logger.logInfo("MainActivity", "Edge-to-Edge Layout aktiviert")
+            
+            // Wechsel vom Splash-Theme zum normalen Theme
+            setTheme(com.ochtii.wfmoida.R.style.Theme_Wfmoida)
 
             setContent {
                 MainContent()

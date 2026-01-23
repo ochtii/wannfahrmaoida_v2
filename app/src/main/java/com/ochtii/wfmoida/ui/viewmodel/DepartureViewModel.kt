@@ -21,8 +21,25 @@ class DepartureViewModel(application: Application) : AndroidViewModel(applicatio
     private val repository = WienerLinienRepository()
     private val fusedLocationClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(application)
-    private val userPreferencesRepository = (application as WannfahrmaoidaApplication).userPreferencesRepository
-    private val logger = (application as WannfahrmaoidaApplication).logger
+    
+    // Sichere Initialisierung mit Fallback
+    private val userPreferencesRepository by lazy {
+        try {
+            (application as WannfahrmaoidaApplication).userPreferencesRepository
+        } catch (e: Exception) {
+            android.util.Log.e("DepartureViewModel", "Fehler beim Zugriff auf userPreferencesRepository", e)
+            throw e
+        }
+    }
+    
+    private val logger by lazy {
+        try {
+            (application as WannfahrmaoidaApplication).logger
+        } catch (e: Exception) {
+            android.util.Log.e("DepartureViewModel", "Fehler beim Zugriff auf Logger", e)
+            LoggingUtility.getInstance(application)
+        }
+    }
 
     private val _stations = MutableStateFlow<List<Station>>(emptyList())
     val stations: StateFlow<List<Station>> = _stations
@@ -43,7 +60,8 @@ class DepartureViewModel(application: Application) : AndroidViewModel(applicatio
     private var stationsLoaded = false
 
     init {
-        logger.logInfo("DepartureViewModel", "ViewModel initialisiert")
+        // KEIN Logger-Call im init Block! Erst wenn lazy initialisiert
+        android.util.Log.d("DepartureViewModel", "ViewModel initialisiert")
     }
 
     private fun loadStationsIfNeeded() {
