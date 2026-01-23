@@ -78,6 +78,14 @@ class DepartureViewModel(application: Application) : AndroidViewModel(applicatio
         }
     }
 
+    fun findNearbyStations(userLocation: Location) {
+        viewModelScope.launch {
+            val radius = userPreferencesRepository.searchRadius.first()
+            val nearby = repository.findNearbyStations(_stations.value, userLocation.latitude, userLocation.longitude, radius.toDouble())
+            _nearbyStations.value = nearby
+        }
+    }
+
     fun loadDepartures(stationId: String) {
         viewModelScope.launch {
             _isLoading.value = true
