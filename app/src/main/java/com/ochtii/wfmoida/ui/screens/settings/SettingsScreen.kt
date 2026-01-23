@@ -12,6 +12,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -329,8 +331,83 @@ fun SettingsScreen() {
                 )
             }
         }
+
+        // Debugging Sektion
+        Text(
+            text = "Debugging",
+            style = MaterialTheme.typography.titleMedium,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(bottom = 8.dp)
+        )
+
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp)
+        ) {
+            Column {
+                SettingItem(
+                    icon = Icons.Default.Info,
+                    title = "App-Logs anzeigen",
+                    subtitle = "Zeigt die letzten Log-Einträge für Fehlerdiagnose",
+                    onClick = {
+                        val logger = application.logger
+                        val logs = logger.getRecentLogs(50)
+                        // Zeige Logs in einem Dialog oder neuer Activity
+                        // Für jetzt: Log in Konsole ausgeben
+                        android.util.Log.d("WfmoidaLogs", logs)
+                    }
+                )
+
+                Divider()
+
+                SettingItem(
+                    icon = Icons.Default.Delete,
+                    title = "Logs löschen",
+                    subtitle = "Löscht alle gespeicherten Log-Dateien",
+                    onClick = {
+                        application.logger.clearLogs()
+                    }
+                )
+
+                Divider()
+
+                SettingItem(
+                    icon = Icons.Default.Share,
+                    title = "Log-Datei-Pfad",
+                    subtitle = application.logger.getLogFilePath(),
+                    onClick = {
+                        // Kopiere Pfad in Zwischenablage (falls möglich)
+                    }
+                )
+            }
+        }
+
+        // Version Info
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Text(
+                    text = "App-Version",
+                    style = MaterialTheme.typography.titleSmall,
+                    color = MaterialTheme.colorScheme.primary
+                )
+                Text(
+                    text = "wfmoida v1.0.0",
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Text(
+                    text = "Build: ${BuildConfig.VERSION_CODE}",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
     }
-    
+
     // Theme Dialog
     if (showThemeDialog) {
         ThemeSelectionDialog(
