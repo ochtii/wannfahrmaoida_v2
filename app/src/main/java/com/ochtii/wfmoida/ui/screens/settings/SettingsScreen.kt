@@ -63,8 +63,7 @@ fun SettingsScreen() {
         .collectAsState(initial = false)
     val statusBarUsesAccentColor by application.userPreferencesRepository.statusBarUsesAccentColor
         .collectAsState(initial = false)
-    val searchRadius by application.userPreferencesRepository.searchRadius
-        .collectAsState(initial = 1)
+
     
     var showThemeDialog by remember { mutableStateOf(false) }
     var showAccentColorDialog by remember { mutableStateOf(false) }
@@ -208,45 +207,6 @@ fun SettingsScreen() {
                             application.userPreferencesRepository.setReducedAnimationsEnabled(enabled)
                         }
                     }
-                )
-            }
-        }
-
-        // Abfahrtszeiten Sektion
-        Text(
-            text = "Abfahrtszeiten",
-            style = MaterialTheme.typography.titleMedium,
-            color = MaterialTheme.colorScheme.primary,
-            modifier = Modifier.padding(bottom = 8.dp)
-        )
-
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(bottom = 16.dp)
-        ) {
-            Column {
-                Text(
-                    text = "Suchradius: ${searchRadius} km",
-                    style = MaterialTheme.typography.bodyLarge,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-                )
-                Slider(
-                    value = searchRadius.toFloat(),
-                    onValueChange = { value ->
-                        scope.launch {
-                            application.userPreferencesRepository.setSearchRadius(value.toInt())
-                        }
-                    },
-                    valueRange = 0.5f..5f,
-                    steps = 8,
-                    modifier = Modifier.padding(horizontal = 16.dp)
-                )
-                Text(
-                    text = "Wähle den Radius für die Suche nach nahegelegenen Haltestellen",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
                 )
             }
         }

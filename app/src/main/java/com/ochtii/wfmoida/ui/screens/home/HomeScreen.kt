@@ -22,6 +22,9 @@ import android.location.Location
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import com.ochtii.wfmoida.WannfahrmaoidaApplication
+import kotlinx.coroutines.launch
+import kotlin.math.roundToInt
 
 /**
  * Home Screen - Abfahrtszeiten
@@ -29,10 +32,14 @@ import androidx.core.content.ContextCompat
 @Composable
 fun HomeScreen(viewModel: DepartureViewModel = viewModel()) {
     val context = LocalContext.current
+    val application = context.applicationContext as WannfahrmaoidaApplication
+    val coroutineScope = rememberCoroutineScope()
+    
     val departures by viewModel.departures.collectAsState()
     val nearbyStations by viewModel.nearbyStations.collectAsState()
     val isLoading by viewModel.isLoading.collectAsState()
     val error by viewModel.error.collectAsState()
+    val searchRadius by application.userPreferencesRepository.searchRadius.collectAsState(initial = 1.0f)
 
     var selectedStation by remember { mutableStateOf<Station?>(null) }
     var hasLocationPermission by remember { mutableStateOf(false) }
@@ -87,6 +94,71 @@ fun HomeScreen(viewModel: DepartureViewModel = viewModel()) {
                 selectedStation?.let { viewModel.loadDepartures(it.properties.STATION_ID) }
             }) {
                 Icon(Icons.Default.Refresh, contentDescription = "Aktualisieren")
+            }
+        }
+
+        // Suchradius-Slider
+        Card(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 8.dp)
+        ) {
+            Column(modifier = Modifier.padding(16.dp)) {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Text(
+                        text = "Umkreis:",
+                        style = MaterialTheme.typography.titleMedium
+                    )
+                    Text(
+                        text = if (searchRadius == 0f) "Alle Stationen" 
+                               else "${String.format("%.1f", searchRadius)} km",
+                        style = MaterialTheme.typography.titleMedium,
+                        color = MaterialTheme.colorScheme.primary
+                    )
+                }
+                Spacer(modifier = Modifier.height(8.dp))
+                Slider(
+                    value = searchRadius,
+                    onValueChange = { newValue ->
+                        // Runde auf 100m (0.1 km) Schritte
+                        val roundedValue = (newValue * 10).roundToInt() / 10f
+                        coroutineScope.launch {
+                            application.userPreferencesRepository.setSearchRadius(roundedValue)
+                        }
+                    },
+                    onValueChangeFinished = {
+                        // Neu laden mit neuem Radius
+                        if (hasLocationPermission) {
+                            viewModel.getLastLocation { location ->
+                                location?.let {
+                                    viewModel.findNearbyStations(it)
+                                }
+                            }
+                        }
+                    },
+                    valueRange = 0f..10.0f,
+                    steps = 99, // 100 Schritte: 0.0, 0.1, 0.2, ..., 10.0
+                    modifier = Modifier.fillMaxWidth()
+                )
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "0 km",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Text(
+                        text = "10 km",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
         }
 

@@ -6,6 +6,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.floatPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
@@ -33,7 +34,7 @@ class UserPreferencesRepository(private val context: Context) {
         private val COLOR_BLIND_MODE_KEY = stringPreferencesKey("color_blind_mode")
         private val REDUCED_ANIMATIONS_KEY = booleanPreferencesKey("reduced_animations")
         private val STATUS_BAR_ACCENT_KEY = booleanPreferencesKey("status_bar_accent")
-        private val SEARCH_RADIUS_KEY = intPreferencesKey("search_radius")
+        private val SEARCH_RADIUS_KEY = floatPreferencesKey("search_radius")
     }
 
     /**
@@ -125,10 +126,10 @@ class UserPreferencesRepository(private val context: Context) {
     }
 
     /**
-     * Suchradius für Haltestellen (in km)
+     * Suchradius für Haltestellen (in km, 0.1-10.0 in 0.1km Schritten)
      */
-    val searchRadius: Flow<Int> = context.dataStore.data.map { preferences ->
-        preferences[SEARCH_RADIUS_KEY] ?: 1
+    val searchRadius: Flow<Float> = context.dataStore.data.map { preferences ->
+        preferences[SEARCH_RADIUS_KEY] ?: 1.0f
     }
 
     /**
@@ -245,11 +246,11 @@ class UserPreferencesRepository(private val context: Context) {
     /**
      * Suchradius setzen
      *
-     * @param radius Radius in km
+     * @param radius Radius in km (0.1-10.0)
      */
-    suspend fun setSearchRadius(radius: Int) {
+    suspend fun setSearchRadius(radius: Float) {
         context.dataStore.edit { preferences ->
-            preferences[SEARCH_RADIUS_KEY] = radius
+            preferences[SEARCH_RADIUS_KEY] = radius.coerceIn(0.1f, 10.0f)
         }
     }
 }
