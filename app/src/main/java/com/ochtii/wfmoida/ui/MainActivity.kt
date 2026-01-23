@@ -16,6 +16,7 @@ import com.ochtii.wfmoida.WannfahrmaoidaApplication
 import com.ochtii.wfmoida.ui.navigation.AppNavigation
 import com.ochtii.wfmoida.ui.theme.AndroidTemplateTheme
 import com.ochtii.wfmoida.utils.LoggingUtility
+import kotlinx.coroutines.flow.flowOf
 
 /**
  * MainActivity - Haupt-Activity der Anwendung
@@ -28,11 +29,17 @@ class MainActivity : AppCompatActivity() {
     private lateinit var logger: LoggingUtility
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-
         try {
+            super.onCreate(savedInstanceState)
+
             // Logger initialisieren
-            logger = (application as WannfahrmaoidaApplication).logger
+            logger = try {
+                (application as WannfahrmaoidaApplication).logger
+            } catch (e: Exception) {
+                android.util.Log.e("MainActivity", "Fehler beim Zugriff auf Logger", e)
+                LoggingUtility.getInstance(applicationContext)
+            }
+            
             logger.logActivityEvent("MainActivity", "onCreate gestartet")
 
             // Edge-to-Edge Layout aktivieren
@@ -46,45 +53,79 @@ class MainActivity : AppCompatActivity() {
             logger.logActivityEvent("MainActivity", "onCreate erfolgreich abgeschlossen")
 
         } catch (e: Exception) {
-            logger.logException("MainActivity", "Kritischer Fehler in onCreate", e)
+            android.util.Log.e("MainActivity", "Kritischer Fehler in onCreate", e)
+            try {
+                if (::logger.isInitialized) {
+                    logger.logException("MainActivity", "Kritischer Fehler in onCreate", e)
+                }
+            } catch (logException: Exception) {
+                android.util.Log.e("MainActivity", "Logging fehlgeschlagen", logException)
+            }
             throw e // Exception weiterwerfen
         }
     }
 
     override fun onStart() {
         super.onStart()
-        logger.logActivityEvent("MainActivity", "onStart")
+        if (::logger.isInitialized) {
+            logger.logActivityEvent("MainActivity", "onStart")
+        }
     }
 
     override fun onResume() {
         super.onResume()
-        logger.logActivityEvent("MainActivity", "onResume")
+        if (::logger.isInitialized) {
+            logger.logActivityEvent("MainActivity", "onResume")
+        }
     }
 
     override fun onPause() {
-        logger.logActivityEvent("MainActivity", "onPause")
+        if (::logger.isInitialized) {
+            logger.logActivityEvent("MainActivity", "onPause")
+        }
         super.onPause()
     }
 
     override fun onStop() {
-        logger.logActivityEvent("MainActivity", "onStop")
+        if (::logger.isInitialized) {
+            logger.logActivityEvent("MainActivity", "onStop")
+        }
         super.onStop()
     }
 
     override fun onDestroy() {
-        logger.logActivityEvent("MainActivity", "onDestroy")
+        if (::logger.isInitialized) {
+            logger.logActivityEvent("MainActivity", "onDestroy")
+        }
         super.onDestroy()
     }
 
     @Composable
     private fun MainContent() {
-        val application = application as WannfahrmaoidaApplication
-        val isDarkTheme by application.userPreferencesRepository.isDarkTheme.collectAsState(initial = false)
-        val accentColor by application.userPreferencesRepository.accentColor.collectAsState(initial = "default")
-        val highContrastEnabled by application.userPreferencesRepository.highContrastEnabled.collectAsState(initial = false)
-        val largeTextEnabled by application.userPreferencesRepository.largeTextEnabled.collectAsState(initial = false)
-        val colorBlindMode by application.userPreferencesRepository.colorBlindMode.collectAsState(initial = "none")
-        val statusBarUsesAccentColor by application.userPreferencesRepository.statusBarUsesAccentColor.collectAsState(initial = false)
+        val app = try {
+            application as? WannfahrmaoidaApplication
+        } catch (e: Exception) {
+            android.util.Log.e("MainActivity", "Fehler beim Cast zu WannfahrmaoidaApplication", e)
+            null
+        }
+        
+        if (app == null) {
+            // Fallback UI wenn Application nicht verfügbar
+            Surface(
+                modifier = Modifier.fillMaxSize(),
+                color = MaterialTheme.colorScheme.background
+            ) {
+                // Minimale UI
+            }
+            return
+        }
+        
+        val isDarkTheme by app.userPreferencesRepository.isDarkTheme.collectAsState(initial = false)
+        val accentColor by app.userPreferencesRepository.accentColor.collectAsState(initial = "default")
+        val highContrastEnabled by app.userPreferencesRepository.highContrastEnabled.collectAsState(initial = false)
+        val largeTextEnabled by app.userPreferencesRepository.largeTextEnabled.collectAsState(initial = false)
+        val colorBlindMode by app.userPreferencesRepository.colorBlindMode.collectAsState(initial = "none")
+        val statusBarUsesAccentColor by app.userPreferencesRepository.statusBarUsesAccentColor.collectAsState(initial = false)
         
         AndroidTemplateTheme(
             darkTheme = isDarkTheme,
