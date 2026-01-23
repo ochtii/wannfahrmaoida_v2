@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.ochtii.wannfahrmaoida_v2"
+    namespace = "com.ochtii.wfmoida"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.ochtii.wannfahrmaoida_v2"
+        applicationId = "com.ochtii.wfmoida"
         minSdk = 24
         targetSdk = 34
         versionCode = 1

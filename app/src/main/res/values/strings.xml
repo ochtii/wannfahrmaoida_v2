@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">wannfahrmaOIDA v2</string>
+    <string name="app_name">wfmoida</string>
     
     <!-- Navigation -->
     <string name="nav_home">Startseite</string>
@@ -11,7 +11,7 @@
     <!-- Drawer Menu -->
     <string name="drawer_open">Navigation öffnen</string>
     <string name="drawer_close">Navigation schließen</string>
-    <string name="drawer_header_title">wannfahrmaOIDA v2</string>
+    <string name="drawer_header_title">wfmoida</string>
     <string name="drawer_header_subtitle">Version 1.0.0</string>
     
     <!-- Home Screen -->

@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Base application theme -->
-    <style name="Base.Theme.Wannfahrmaoida" parent="Theme.Material3.DayNight.NoActionBar">
+    <style name="Base.Theme.Wfmoida" parent="Theme.Material3.DayNight.NoActionBar">
         <item name="colorPrimary">@color/md_theme_light_primary</item>
         <item name="colorOnPrimary">@color/md_theme_light_onPrimary</item>
         <item name="colorPrimaryContainer">@color/md_theme_light_primaryContainer</item>
@@ -24,5 +24,5 @@
         <item name="colorOnSurface">@color/md_theme_light_onSurface</item>
     </style>
 
-    <style name="Theme.Wannfahrmaoida" parent="Base.Theme.Wannfahrmaoida" />
+    <style name="Theme.Wfmoida" parent="Base.Theme.Wfmoida" />
 </resources>
