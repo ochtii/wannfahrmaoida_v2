@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.ochtii.wfmoida.WannfahrmaoidaApplication
 import com.ochtii.wfmoida.ui.navigation.AppNavigation
 import com.ochtii.wfmoida.ui.theme.AndroidTemplateTheme
+import com.ochtii.wfmoida.ui.screens.initialization.InitializationScreen
 import com.ochtii.wfmoida.utils.LoggingUtility
 import kotlinx.coroutines.flow.flowOf
 
@@ -120,6 +121,19 @@ class MainActivity : AppCompatActivity() {
             return
         }
         
+        // Initialisierungs-Status überwachen
+        val initState by app.initializationState.collectAsState()
+        
+        if (!initState.isInitialized) {
+            // Zeige Ladebildschirm während Initialisierung
+            InitializationScreen(
+                statusMessage = initState.statusMessage,
+                progress = initState.progress
+            )
+            return
+        }
+        
+        // Nach erfolgreicher Initialisierung: normale App-UI anzeigen
         val isDarkTheme by app.userPreferencesRepository.isDarkTheme.collectAsState(initial = false)
         val accentColor by app.userPreferencesRepository.accentColor.collectAsState(initial = "default")
         val highContrastEnabled by app.userPreferencesRepository.highContrastEnabled.collectAsState(initial = false)

@@ -7,8 +7,21 @@ import com.ochtii.wfmoida.utils.LoggingUtility
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+
+/**
+ * Initialisierungs-Status der Application
+ */
+data class InitializationState(
+    val isInitialized: Boolean = false,
+    val statusMessage: String = "App wird gestartet...",
+    val progress: Float = 0f
+)
 
 /**
  * Application-Klasse für wfmoida.
@@ -29,22 +42,43 @@ class WannfahrmaoidaApplication : Application() {
     lateinit var logger: LoggingUtility
         private set
 
+    private val _initializationState = MutableStateFlow(InitializationState())
+    val initializationState: StateFlow<InitializationState> = _initializationState.asStateFlow()
+
     override fun onCreate() {
         super.onCreate()
 
         try {
-            // Logger initialisieren (muss zuerst kommen)
+            // Schritt 1: Logger initialisieren (muss zuerst kommen)
+            _initializationState.value = InitializationState(
+                isInitialized = false,
+                statusMessage = "Logger wird initialisiert...",
+                progress = 0.2f
+            )
+            
             logger = LoggingUtility.getInstance(this)
             logger.logAppStart()
 
             logger.logInfo("Application", "Application onCreate gestartet")
 
-            // Repository initialisieren
+            // Schritt 2: Repository initialisieren
+            _initializationState.value = InitializationState(
+                isInitialized = false,
+                statusMessage = "Preferences werden geladen...",
+                progress = 0.5f
+            )
+            
             userPreferencesRepository = UserPreferencesRepository(this)
             logger.logInfo("Application", "UserPreferencesRepository initialisiert")
 
-            // Theme aus Einstellungen laden und anwenden
-            applicationScope.launch {
+            // Schritt 3: Theme aus Einstellungen laden und anwenden (synchron!)
+            _initializationState.value = InitializationState(
+                isInitialized = false,
+                statusMessage = "Theme wird geladen...",
+                progress = 0.7f
+            )
+            
+            runBlocking {
                 try {
                     val themeMode = userPreferencesRepository.themeMode.first()
                     AppCompatDelegate.setDefaultNightMode(themeMode)
@@ -55,6 +89,13 @@ class WannfahrmaoidaApplication : Application() {
             }
 
             logger.logInfo("Application", "Application onCreate erfolgreich abgeschlossen")
+
+            // Schritt 4: Initialisierung abgeschlossen
+            _initializationState.value = InitializationState(
+                isInitialized = true,
+                statusMessage = "Fertig!",
+                progress = 1.0f
+            )
 
         } catch (e: Exception) {
             // Fallback-Logging falls Logger nicht initialisiert werden konnte
