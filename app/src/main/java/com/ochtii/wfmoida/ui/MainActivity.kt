@@ -24,15 +24,55 @@ import com.ochtii.wfmoida.ui.theme.AndroidTemplateTheme
  */
 class MainActivity : AppCompatActivity() {
 
+    private lateinit var logger: LoggingUtility
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        
-        // Edge-to-Edge Layout aktivieren
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        
-        setContent {
-            MainContent()
+
+        try {
+            // Logger initialisieren
+            logger = (application as WannfahrmaoidaApplication).logger
+            logger.logActivityEvent("MainActivity", "onCreate gestartet")
+
+            // Edge-to-Edge Layout aktivieren
+            WindowCompat.setDecorFitsSystemWindows(window, false)
+            logger.logInfo("MainActivity", "Edge-to-Edge Layout aktiviert")
+
+            setContent {
+                MainContent()
+            }
+
+            logger.logActivityEvent("MainActivity", "onCreate erfolgreich abgeschlossen")
+
+        } catch (e: Exception) {
+            logger.logException("MainActivity", "Kritischer Fehler in onCreate", e)
+            throw e // Exception weiterwerfen
         }
+    }
+
+    override fun onStart() {
+        super.onStart()
+        logger.logActivityEvent("MainActivity", "onStart")
+    }
+
+    override fun onResume() {
+        super.onResume()
+        logger.logActivityEvent("MainActivity", "onResume")
+    }
+
+    override fun onPause() {
+        logger.logActivityEvent("MainActivity", "onPause")
+        super.onPause()
+    }
+
+    override fun onStop() {
+        logger.logActivityEvent("MainActivity", "onStop")
+        super.onStop()
+    }
+
+    override fun onDestroy() {
+        logger.logActivityEvent("MainActivity", "onDestroy")
+        super.onDestroy()
     }
 
     @Composable

@@ -10,6 +10,7 @@ import com.ochtii.wfmoida.WannfahrmaoidaApplication
 import com.ochtii.wfmoida.data.models.Monitor
 import com.ochtii.wfmoida.data.models.Station
 import com.ochtii.wfmoida.data.repository.WienerLinienRepository
+import com.ochtii.wfmoida.utils.LoggingUtility
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -21,6 +22,7 @@ class DepartureViewModel(application: Application) : AndroidViewModel(applicatio
     private val fusedLocationClient: FusedLocationProviderClient =
         LocationServices.getFusedLocationProviderClient(application)
     private val userPreferencesRepository = (application as WannfahrmaoidaApplication).userPreferencesRepository
+    private val logger = (application as WannfahrmaoidaApplication).logger
 
     private val _stations = MutableStateFlow<List<Station>>(emptyList())
     val stations: StateFlow<List<Station>> = _stations
@@ -44,83 +46,130 @@ class DepartureViewModel(application: Application) : AndroidViewModel(applicatio
     }
 
     private fun loadStations() {
+        logger.logInfo("DepartureViewModel", "Lade Stationsliste...")
         viewModelScope.launch {
             _isLoading.value = true
             try {
                 val response = repository.getStationList()
+                logger.logApiCall("getStationList", response.isSuccessful, "Response code: ${response.code()}")
                 if (response.isSuccessful) {
                     allStations = response.body()?.data?.stations ?: emptyList()
                     _stations.value = allStations
+                    logger.logInfo("DepartureViewModel", "Stationsliste geladen: ${allStations.size} Stationen")
                 } else {
-                    _error.value = "Fehler beim Laden der Haltestellen"
+                    val errorMsg = "Fehler beim Laden der Haltestellen"
+                    _error.value = errorMsg
+                    logger.logError("DepartureViewModel", errorMsg)
                 }
             } catch (e: Exception) {
-                _error.value = e.message
+                val errorMsg = "Exception beim Laden der Stationen: ${e.message}"
+                _error.value = errorMsg
+                logger.logException("DepartureViewModel", errorMsg, e)
             } finally {
                 _isLoading.value = false
+                logger.logDebug("DepartureViewModel", "Stations-Loading abgeschlossen")
             }
         }
     }
 
     fun loadAllStations() {
+        logger.logInfo("DepartureViewModel", "loadAllStations aufgerufen")
         viewModelScope.launch {
             try {
                 val response = repository.getStationList()
+                logger.logApiCall("getStationList", response.isSuccessful, "Response code: ${response.code()}")
                 if (response.isSuccessful) {
                     _stations.value = response.body()?.data?.stations ?: emptyList()
                     _nearbyStations.value = _stations.value.take(10) // Zeige die ersten 10 Stationen
+                    logger.logInfo("DepartureViewModel", "Alle Stationen geladen: ${_stations.value.size} Stationen, zeige ${_nearbyStations.value.size} nahe Stationen")
                 } else {
-                    _error.value = "Fehler beim Laden der Stationen"
+                    val errorMsg = "Fehler beim Laden der Stationen"
+                    _error.value = errorMsg
+                    logger.logError("DepartureViewModel", errorMsg)
                 }
             } catch (e: Exception) {
-                _error.value = e.message
+                val errorMsg = "Exception beim Laden aller Stationen: ${e.message}"
+                _error.value = errorMsg
+                logger.logException("DepartureViewModel", errorMsg, e)
             }
         }
     }
 
     fun findNearbyStations(userLocation: Location) {
+        logger.logInfo("DepartureViewModel", "Suche nahe Stationen bei Location: ${userLocation.latitude}, ${userLocation.longitude}")
         viewModelScope.launch {
-            val radius = userPreferencesRepository.searchRadius.first()
-            val nearby = repository.findNearbyStations(_stations.value, userLocation.latitude, userLocation.longitude, radius.toDouble())
-            _nearbyStations.value = nearby
+            try {
+                val radius = userPreferencesRepository.searchRadius.first()
+                logger.logDebug("DepartureViewModel", "Suchradius: $radius km")
+                val nearby = repository.findNearbyStations(_stations.value, userLocation.latitude, userLocation.longitude, radius.toDouble())
+                _nearbyStations.value = nearby
+                logger.logInfo("DepartureViewModel", "Gefunden: ${nearby.size} nahe Stationen")
+            } catch (e: Exception) {
+                val errorMsg = "Fehler bei der Suche nach nahegelegenen Stationen: ${e.message}"
+                logger.logException("DepartureViewModel", errorMsg, e)
+            }
         }
     }
 
     fun loadDepartures(stationId: String) {
+        logger.logInfo("DepartureViewModel", "Lade Abfahrten für Station: $stationId")
         viewModelScope.launch {
             _isLoading.value = true
             try {
                 val response = repository.getMonitor(stationId)
+                logger.logApiCall("getMonitor", response.isSuccessful, "Station: $stationId, Response code: ${response.code()}")
                 if (response.isSuccessful) {
-                    _departures.value = response.body()?.data?.monitors ?: emptyList()
+                    val monitors = response.body()?.data?.monitors ?: emptyList()
+                    _departures.value = monitors
+                    logger.logInfo("DepartureViewModel", "Abfahrten geladen: ${monitors.size} Monitore")
                 } else {
-                    _error.value = "Fehler beim Laden der Abfahrten"
+                    val errorMsg = "Fehler beim Laden der Abfahrten"
+                    _error.value = errorMsg
+                    logger.logError("DepartureViewModel", errorMsg)
                 }
             } catch (e: Exception) {
-                _error.value = e.message
+                val errorMsg = "Exception beim Laden der Abfahrten: ${e.message}"
+                _error.value = errorMsg
+                logger.logException("DepartureViewModel", errorMsg, e)
             } finally {
                 _isLoading.value = false
+                logger.logDebug("DepartureViewModel", "Abfahrten-Loading abgeschlossen")
             }
         }
     }
 
     fun getLastLocation(onLocationReceived: (Location?) -> Unit) {
+        logger.logInfo("DepartureViewModel", "Fordere letzte bekannte Location an")
         try {
             // Prüfe zuerst, ob Google Play Services verfügbar sind
-            if (com.google.android.gms.common.GoogleApiAvailability.getInstance()
-                    .isGooglePlayServicesAvailable(getApplication()) != com.google.android.gms.common.ConnectionResult.SUCCESS) {
+            val gmsAvailable = com.google.android.gms.common.GoogleApiAvailability.getInstance()
+                .isGooglePlayServicesAvailable(getApplication()) == com.google.android.gms.common.ConnectionResult.SUCCESS
+
+            logger.logLocationEvent("Google Play Services Check", if (gmsAvailable) "Verfügbar" else "Nicht verfügbar")
+
+            if (!gmsAvailable) {
+                logger.logWarning("DepartureViewModel", "Google Play Services nicht verfügbar")
                 onLocationReceived(null)
                 return
             }
 
             fusedLocationClient.lastLocation.addOnSuccessListener { location ->
-                onLocationReceived(location)
-            }.addOnFailureListener {
+                if (location != null) {
+                    logger.logLocationEvent("Location erhalten", "Lat: ${location.latitude}, Lng: ${location.longitude}, Accuracy: ${location.accuracy}m")
+                    onLocationReceived(location)
+                } else {
+                    logger.logWarning("DepartureViewModel", "Keine letzte bekannte Location verfügbar")
+                    onLocationReceived(null)
+                }
+            }.addOnFailureListener { exception ->
+                logger.logException("DepartureViewModel", "Fehler beim Abrufen der Location", Exception(exception))
                 onLocationReceived(null)
             }
         } catch (e: SecurityException) {
+            logger.logException("DepartureViewModel", "SecurityException bei Location-Anfrage", e)
             onLocationReceived(null)
         } catch (e: Exception) {
+            logger.logException("DepartureViewModel", "Unerwarteter Fehler bei Location-Anfrage", e)
             onLocationReceived(null)
         }
     }
