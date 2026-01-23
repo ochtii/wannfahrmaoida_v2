@@ -1,4 +1,4 @@
-package com.example.androidtemplate.ui.navigation
+package com.ochtii.wannfahrmaoida_v2.ui.navigation
 
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.*
@@ -9,11 +9,11 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import androidx.navigation.compose.rememberNavController
-import com.example.androidtemplate.ui.screens.about.AboutScreen
-import com.example.androidtemplate.ui.screens.dashboard.DashboardScreen
-import com.example.androidtemplate.ui.screens.home.HomeScreen
-import com.example.androidtemplate.ui.screens.profile.ProfileScreen
-import com.example.androidtemplate.ui.screens.settings.SettingsScreen
+import com.ochtii.wannfahrmaoida_v2.ui.screens.about.AboutScreen
+import com.ochtii.wannfahrmaoida_v2.ui.screens.dashboard.DashboardScreen
+import com.ochtii.wannfahrmaoida_v2.ui.screens.home.HomeScreen
+import com.ochtii.wannfahrmaoida_v2.ui.screens.profile.ProfileScreen
+import com.ochtii.wannfahrmaoida_v2.ui.screens.settings.SettingsScreen
 import kotlinx.coroutines.launch
 
 /**

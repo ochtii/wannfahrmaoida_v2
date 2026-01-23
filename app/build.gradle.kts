@@ -4,11 +4,11 @@ plugins {
 }
 
 android {
-    namespace = "com.example.androidtemplate"
+    namespace = "com.ochtii.wannfahrmaoida_v2"
     compileSdk = 34
 
     defaultConfig {
-        applicationId = "com.example.androidtemplate"
+        applicationId = "com.ochtii.wannfahrmaoida_v2"
         minSdk = 24
         targetSdk = 34
         versionCode = 1
@@ -45,7 +45,7 @@ android {
     }
     
     composeOptions {
-        kotlinCompilerExtensionVersion = "1.5.8"
+        kotlinCompilerExtensionVersion = "1.5.14"
     }
     
     packaging {
@@ -63,7 +63,7 @@ dependencies {
     implementation("androidx.constraintlayout:constraintlayout:2.1.4")
     
     // Jetpack Compose
-    val composeBom = platform("androidx.compose:compose-bom:2023.10.01")
+    val composeBom = platform("androidx.compose:compose-bom:2024.06.00")
     implementation(composeBom)
     implementation("androidx.compose.ui:ui")
     implementation("androidx.compose.ui:ui-graphics")
@@ -87,6 +87,14 @@ dependencies {
     
     // Coroutines
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
+    
+    // Networking
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.12.0")
+    
+    // Location
+    implementation("com.google.android.gms:play-services-location:21.0.1")
     
     // Testing
     testImplementation("junit:junit:4.13.2")

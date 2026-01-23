@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Android Template</string>
+    <string name="app_name">wannfahrmaOIDA v2</string>
     
     <!-- Navigation -->
     <string name="nav_home">Startseite</string>
@@ -11,12 +11,12 @@
     <!-- Drawer Menu -->
     <string name="drawer_open">Navigation öffnen</string>
     <string name="drawer_close">Navigation schließen</string>
-    <string name="drawer_header_title">Android Template</string>
+    <string name="drawer_header_title">wannfahrmaOIDA v2</string>
     <string name="drawer_header_subtitle">Version 1.0.0</string>
     
     <!-- Home Screen -->
     <string name="home_title">Willkommen</string>
-    <string name="home_description">Dies ist ein Template für Android-Anwendungen mit Navigation Drawer und Bottom Navigation.</string>
+    <string name="home_description">Dies ist wannfahrmaOIDA v2, eine Android-Anwendung mit Navigation Drawer und Bottom Navigation.</string>
     <string name="home_features_title">Features</string>
     <string name="home_feature_navigation">✓ Bottom Navigation &amp; Drawer Menu</string>
     <string name="home_feature_theme">✓ Dark/Light Theme Support</string>
@@ -55,8 +55,8 @@
     <string name="about_version_value">1.0.0</string>
     <string name="about_developer">Entwickler</string>
     <string name="about_developer_value">Ihr Name</string>
-    <string name="about_description">Android Template Applikation</string>
-    <string name="about_description_value">Ein modulares Template für Android-Apps mit Navigation Drawer, Bottom Navigation und Theme-Support.</string>
+    <string name="about_description">wannfahrmaOIDA v2 Applikation</string>
+    <string name="about_description_value">Eine modulare Android-App mit Navigation Drawer, Bottom Navigation und Theme-Support.</string>
     <string name="about_license">Lizenz</string>
     <string name="about_license_value">MIT License</string>
     

@@ -1,4 +1,4 @@
-package com.example.androidtemplate.ui.theme
+package com.ochtii.wannfahrmaoida_v2.ui.theme
 
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
@@ -419,7 +419,7 @@ private fun getColorScheme(
 }
 
 /**
- * Android Template Theme
+ * wannfahrmaOIDA v2 Theme
  * 
  * @param darkTheme Boolean um Dark Theme zu aktivieren (Standard: System-Einstellung)
  * @param accentColor String für die Akzentfarbe ("default", "blue", "green", "purple", "orange", "pink")

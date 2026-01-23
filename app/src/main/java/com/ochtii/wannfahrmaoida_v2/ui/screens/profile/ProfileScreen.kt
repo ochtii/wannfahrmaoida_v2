@@ -1,4 +1,4 @@
-package com.example.androidtemplate.ui.screens.profile
+package com.ochtii.wannfahrmaoida_v2.ui.screens.profile
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState

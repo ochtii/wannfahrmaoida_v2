@@ -51,7 +51,7 @@ data/
 **Verantwortlich für:** App-weite Initialisierung
 
 ```
-TemplateApplication.kt  # Application-Klasse
+WannfahrmaoidaApplication.kt  # Application-Klasse
 ```
 
 ## Datenfluss

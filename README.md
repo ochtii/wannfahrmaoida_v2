@@ -1,6 +1,6 @@
-# Android Template
+# wannfahrmaOIDA v2
 
-Ein modernes Android-App-Template mit Material Design 3, Jetpack Compose, Navigation Drawer und Bottom Navigation. Perfekt als Basis für neue Android-Projekte.
+Eine moderne Android-App mit Material Design 3, Jetpack Compose, Navigation Drawer und Bottom Navigation.
 
 ## 🚀 Features
 
@@ -129,8 +129,8 @@ sdk.dir=/home/IhrName/Android/Sdk  # Linux
 
 1. Repository klonen:
 ```bash
-git clone https://github.com/ochtii/android_template.git
-cd android_template
+git clone https://github.com/ochtii/wannfahrmaoida_v2.git
+cd wannfahrmaoida_v2
 ```
 
 2. Projekt in Android Studio öffnen

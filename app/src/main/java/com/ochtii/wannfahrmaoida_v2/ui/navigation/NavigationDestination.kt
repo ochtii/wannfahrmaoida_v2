@@ -1,4 +1,4 @@
-package com.example.androidtemplate.ui.navigation
+package com.ochtii.wannfahrmaoida_v2.ui.navigation
 
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home

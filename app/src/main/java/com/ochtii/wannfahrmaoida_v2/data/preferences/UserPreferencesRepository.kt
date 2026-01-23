@@ -1,4 +1,4 @@
-package com.example.androidtemplate.data.preferences
+package com.ochtii.wannfahrmaoida_v2.data.preferences
 
 import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
@@ -33,6 +33,7 @@ class UserPreferencesRepository(private val context: Context) {
         private val COLOR_BLIND_MODE_KEY = stringPreferencesKey("color_blind_mode")
         private val REDUCED_ANIMATIONS_KEY = booleanPreferencesKey("reduced_animations")
         private val STATUS_BAR_ACCENT_KEY = booleanPreferencesKey("status_bar_accent")
+        private val SEARCH_RADIUS_KEY = intPreferencesKey("search_radius")
     }
 
     /**
@@ -121,6 +122,13 @@ class UserPreferencesRepository(private val context: Context) {
      */
     val statusBarUsesAccentColor: Flow<Boolean> = context.dataStore.data.map { preferences ->
         preferences[STATUS_BAR_ACCENT_KEY] ?: false
+    }
+
+    /**
+     * Suchradius für Haltestellen (in km)
+     */
+    val searchRadius: Flow<Int> = context.dataStore.data.map { preferences ->
+        preferences[SEARCH_RADIUS_KEY] ?: 1
     }
 
     /**
@@ -231,6 +239,17 @@ class UserPreferencesRepository(private val context: Context) {
     suspend fun setStatusBarUsesAccentColor(enabled: Boolean) {
         context.dataStore.edit { preferences ->
             preferences[STATUS_BAR_ACCENT_KEY] = enabled
+        }
+    }
+
+    /**
+     * Suchradius setzen
+     *
+     * @param radius Radius in km
+     */
+    suspend fun setSearchRadius(radius: Int) {
+        context.dataStore.edit { preferences ->
+            preferences[SEARCH_RADIUS_KEY] = radius
         }
     }
 }

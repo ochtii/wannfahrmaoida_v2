@@ -1,4 +1,4 @@
-package com.example.androidtemplate.ui.screens.about
+package com.ochtii.wannfahrmaoida_v2.ui.screens.about
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*

@@ -1,4 +1,4 @@
-package com.example.androidtemplate.ui.navigation
+package com.ochtii.wannfahrmaoida_v2.ui.navigation
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -23,7 +23,7 @@ fun AppTopBar(
     
     TopAppBar(
         title = {
-            Text(text = currentDestination?.title ?: "Android Template")
+            Text(text = currentDestination?.title ?: "wannfahrmaOIDA v2")
         },
         navigationIcon = {
             IconButton(onClick = onMenuClick) {
@@ -86,7 +86,7 @@ fun NavigationDrawerContent(
         ) {
             Column {
                 Text(
-                    text = "Android Template",
+                    text = "wannfahrmaOIDA v2",
                     style = MaterialTheme.typography.headlineSmall,
                     color = MaterialTheme.colorScheme.onSurface
                 )
