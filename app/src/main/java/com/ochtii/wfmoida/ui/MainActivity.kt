@@ -15,6 +15,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.ochtii.wfmoida.WannfahrmaoidaApplication
 import com.ochtii.wfmoida.ui.navigation.AppNavigation
 import com.ochtii.wfmoida.ui.theme.AndroidTemplateTheme
+import com.ochtii.wfmoida.utils.LoggingUtility
 
 /**
  * MainActivity - Haupt-Activity der Anwendung

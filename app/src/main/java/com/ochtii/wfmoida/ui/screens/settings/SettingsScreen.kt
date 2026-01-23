@@ -400,7 +400,7 @@ fun SettingsScreen() {
                     style = MaterialTheme.typography.bodyMedium
                 )
                 Text(
-                    text = "Build: ${BuildConfig.VERSION_CODE}",
+                    text = "Build: ${getAppVersionCode()}",
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
@@ -745,5 +745,19 @@ fun ThemeOption(
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(text = title)
+    }
+}
+
+/**
+ * Hilfsfunktion, um die App-Version zu bekommen
+ */
+@Composable
+fun getAppVersionCode(): Int {
+    val context = LocalContext.current
+    return try {
+        val packageInfo = context.packageManager.getPackageInfo(context.packageName, 0)
+        packageInfo.versionCode
+    } catch (e: Exception) {
+        1 // Fallback
     }
 }
