@@ -40,8 +40,17 @@ class DepartureViewModel(application: Application) : AndroidViewModel(applicatio
     val error: StateFlow<String?> = _error
 
     private var allStations = listOf<Station>()
+    private var stationsLoaded = false
 
     init {
+        logger.logInfo("DepartureViewModel", "ViewModel initialisiert")
+    }
+
+    private fun loadStationsIfNeeded() {
+        if (stationsLoaded || _isLoading.value) {
+            logger.logDebug("DepartureViewModel", "Stationen bereits geladen oder werden geladen")
+            return
+        }
         loadStations()
     }
 
@@ -55,6 +64,7 @@ class DepartureViewModel(application: Application) : AndroidViewModel(applicatio
                 if (response.isSuccessful) {
                     allStations = response.body()?.data?.stations ?: emptyList()
                     _stations.value = allStations
+                    stationsLoaded = true
                     logger.logInfo("DepartureViewModel", "Stationsliste geladen: ${allStations.size} Stationen")
                 } else {
                     val errorMsg = "Fehler beim Laden der Haltestellen"
@@ -74,18 +84,16 @@ class DepartureViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun loadAllStations() {
         logger.logInfo("DepartureViewModel", "loadAllStations aufgerufen")
+        loadStationsIfNeeded()
         viewModelScope.launch {
             try {
-                val response = repository.getStationList()
-                logger.logApiCall("getStationList", response.isSuccessful, "Response code: ${response.code()}")
-                if (response.isSuccessful) {
-                    _stations.value = response.body()?.data?.stations ?: emptyList()
+                // Warte darauf, dass Stationen geladen werden
+                while (!stationsLoaded && _isLoading.value) {
+                    kotlinx.coroutines.delay(100)
+                }
+                if (stationsLoaded) {
                     _nearbyStations.value = _stations.value.take(10) // Zeige die ersten 10 Stationen
-                    logger.logInfo("DepartureViewModel", "Alle Stationen geladen: ${_stations.value.size} Stationen, zeige ${_nearbyStations.value.size} nahe Stationen")
-                } else {
-                    val errorMsg = "Fehler beim Laden der Stationen"
-                    _error.value = errorMsg
-                    logger.logError("DepartureViewModel", errorMsg)
+                    logger.logInfo("DepartureViewModel", "Zeige ${_nearbyStations.value.size} Stationen")
                 }
             } catch (e: Exception) {
                 val errorMsg = "Exception beim Laden aller Stationen: ${e.message}"
@@ -97,13 +105,20 @@ class DepartureViewModel(application: Application) : AndroidViewModel(applicatio
 
     fun findNearbyStations(userLocation: Location) {
         logger.logInfo("DepartureViewModel", "Suche nahe Stationen bei Location: ${userLocation.latitude}, ${userLocation.longitude}")
+        loadStationsIfNeeded()
         viewModelScope.launch {
             try {
-                val radius = userPreferencesRepository.searchRadius.first()
-                logger.logDebug("DepartureViewModel", "Suchradius: $radius km")
-                val nearby = repository.findNearbyStations(_stations.value, userLocation.latitude, userLocation.longitude, radius.toDouble())
-                _nearbyStations.value = nearby
-                logger.logInfo("DepartureViewModel", "Gefunden: ${nearby.size} nahe Stationen")
+                // Warte darauf, dass Stationen geladen werden
+                while (!stationsLoaded && _isLoading.value) {
+                    kotlinx.coroutines.delay(100)
+                }
+                if (stationsLoaded) {
+                    val radius = userPreferencesRepository.searchRadius.first()
+                    logger.logDebug("DepartureViewModel", "Suchradius: $radius km")
+                    val nearby = repository.findNearbyStations(_stations.value, userLocation.latitude, userLocation.longitude, radius.toDouble())
+                    _nearbyStations.value = nearby
+                    logger.logInfo("DepartureViewModel", "Gefunden: ${nearby.size} nahe Stationen")
+                }
             } catch (e: Exception) {
                 val errorMsg = "Fehler bei der Suche nach nahegelegenen Stationen: ${e.message}"
                 logger.logException("DepartureViewModel", errorMsg, e)
